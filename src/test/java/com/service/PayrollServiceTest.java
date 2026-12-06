@@ -249,6 +249,19 @@ class PayrollServiceTest {
 
             verifyNoInteractions(repository, payrollProducer, kafkaTemplate);
         }
+
+        @ParameterizedTest(name = "month=\"{0}\"")
+        @ValueSource(strings = {"2026-13", "2026-00", "2026-1", "26-01", "Jan-2026", "202601", "2026/01"})
+        @DisplayName("rejects month not in YYYY-MM format")
+        void rejectsInvalidMonthFormat(String month) {
+            PayrollRequest req = buildRequest(EMPLOYEE_ID, month, SALARY);
+
+            assertThatThrownBy(() -> payrollService.reportPayroll(req))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Month must be in YYYY-MM format");
+
+            verifyNoInteractions(repository, payrollProducer, kafkaTemplate);
+        }
     }
 
     @Nested
