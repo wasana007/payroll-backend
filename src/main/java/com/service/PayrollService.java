@@ -12,9 +12,12 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 public class PayrollService {
+
+    private static final Pattern MONTH_PATTERN = Pattern.compile("^\\d{4}-(0[1-9]|1[0-2])$");
 
     private final PayrollRepository repository;
     private final PayrollProducer payrollProducer;
@@ -92,5 +95,7 @@ public class PayrollService {
             throw new IllegalArgumentException("Salary must be greater than 0");
         if (request.getMonth() == null || request.getMonth().isBlank())
             throw new IllegalArgumentException("Month is required");
+        if (!MONTH_PATTERN.matcher(request.getMonth()).matches())
+            throw new IllegalArgumentException("Month must be in YYYY-MM format");
     }
 }

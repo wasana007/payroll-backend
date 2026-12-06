@@ -4,6 +4,7 @@ import com.dto.PayrollRequest;
 import com.dto.PayrollResponse;
 import com.model.PayrollRecord;
 import com.service.PayrollService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class PayrollController {
 
     @PostMapping
     public ResponseEntity<Map<String, String>> submitPayroll(
-            @RequestBody PayrollRequest request
+            @Valid @RequestBody PayrollRequest request
     ) {
         PayrollRecord saved = payrollService.reportPayroll(request);
 
