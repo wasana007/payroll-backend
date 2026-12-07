@@ -326,5 +326,18 @@ class PayrollServiceTest {
                     .isAfterOrEqualTo(before)
                     .isBeforeOrEqualTo(after);
         }
+
+        @Test
+        @DisplayName("orchestration order: DB update → completed log event")
+        void orchestrationOrder() {
+            when(repository.findByCorrelationId(CORRELATION_ID))
+                    .thenReturn(Optional.of(buildRecord()));
+
+            payrollService.saveCompleted(CORRELATION_ID, TAX);
+
+            InOrder inOrder = inOrder(repository, kafkaTemplate);
+            inOrder.verify(repository).save(any());
+            inOrder.verify(kafkaTemplate).send(eq(LOG_TOPIC), eq(CORRELATION_ID), any());
+        }
     }
 }
