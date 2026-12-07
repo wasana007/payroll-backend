@@ -1,0 +1,32 @@
+# Keep local config, secrets and build/IDE output out of the Docker build context.
+
+# Local Spring profile (contains local DB and Camunda credentials)
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+
+# Environment files and keys
+**/.env*
+**/*.env
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+
+# Build output (the image builds its own jar in the build stage)
+target/
+
+# VCS, IDE and tooling
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.claude/
+docs/
+*.md
