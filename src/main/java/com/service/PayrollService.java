@@ -38,7 +38,23 @@ public class PayrollService {
     public PayrollRecord reportPayroll(PayrollRequest request) {
 
         validate(request);
+        PayrollRecord saved = persistNew(request);
+        publishCreated(saved);
+        return saved;
+    }
 
+    public void saveCompleted(String correlationId, BigDecimal tax) {
+
+        repository.findByCorrelationId(correlationId)
+                .ifPresent(entry -> {
+                    persistCompleted(entry, tax);
+                    publishCompleted(correlationId);
+                });
+    }
+
+    // --- persistence ---
+
+    private PayrollRecord persistNew(PayrollRequest request) {
         PayrollRecord payroll = new PayrollRecord();
         payroll.setEmployeeId(request.getEmployeeId());
         payroll.setSalary(request.getSalary());
@@ -47,26 +63,26 @@ public class PayrollService {
         payroll.setStatus(PayrollRecord.Status.PENDING);
         payroll.setTax(BigDecimal.ZERO);
 
-        PayrollRecord saved = repository.save(payroll);
-        payrollProducer.sendPayroll(toEvent(saved));
-        sendLog("Payroll created", saved.getCorrelationId());
-
-        return saved;
+        return repository.save(payroll);
     }
 
-    public void saveCompleted(String correlationId, BigDecimal tax) {
+    private void persistCompleted(PayrollRecord entry, BigDecimal tax) {
+        entry.setTax(tax);
+        entry.setStatus(PayrollRecord.Status.COMPLETED);
+        entry.setCompletedAt(LocalDateTime.now());
 
-        repository.findByCorrelationId(correlationId)
-                .ifPresent(entry -> {
+        repository.save(entry);
+    }
 
-                    entry.setTax(tax);
-                    entry.setStatus(PayrollRecord.Status.COMPLETED);
-                    entry.setCompletedAt(LocalDateTime.now());
+    // --- Kafka publishing (always called after the DB save) ---
 
-                    repository.save(entry);
+    private void publishCreated(PayrollRecord saved) {
+        payrollProducer.sendPayroll(toEvent(saved));
+        sendLog("Payroll created", saved.getCorrelationId());
+    }
 
-                    sendLog("Payroll completed", correlationId);
-                });
+    private void publishCompleted(String correlationId) {
+        sendLog("Payroll completed", correlationId);
     }
 
     private PayrollEvent toEvent(PayrollRecord payrollRecord) {
@@ -84,6 +100,8 @@ public class PayrollService {
         LogEvent event = new LogEvent(correlationId, "INFO", message, "PAYROLL_SERVICE");
         kafkaTemplate.send(logTopic, correlationId, event);
     }
+
+    // --- validation ---
 
     private void validate(PayrollRequest request) {
         if (request.getEmployeeId() == null || request.getEmployeeId().isBlank())
