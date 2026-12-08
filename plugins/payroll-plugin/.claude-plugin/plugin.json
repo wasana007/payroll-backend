@@ -1,0 +1,5 @@
+{
+  "name": "payroll-plugin",
+  "description": "payroll-backend guardrails: a payroll-review skill and /review-payroll-diff command that check changes against the CLAUDE.md rules (save-before-publish, correlationId, no entity in controllers, no stray files), a hook that blocks staging or committing .idea/, target/, *.iml and secrets, and a hook that runs mvn test for edited files.",
+  "version": "0.1.0"
+}

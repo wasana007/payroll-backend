@@ -168,7 +168,9 @@ class PayrollServiceTest {
 
             LogEvent log = captor.getValue();
             assertThat(log.getCorrelationId()).isEqualTo(CORRELATION_ID);
-            assertThat(log.getMessage()).isEqualTo(PAYROLL_SERVICE);
+            assertThat(log.getEmployeeId()).isEqualTo(EMPLOYEE_ID);
+            assertThat(log.getLevel()).isEqualTo("INFO");
+            assertThat(log.getMessage()).isEqualTo("Payroll created");
             assertThat(log.getSource()).isEqualTo(PAYROLL_SERVICE);
         }
 
@@ -297,8 +299,10 @@ class PayrollServiceTest {
             verify(kafkaTemplate).send(eq(LOG_TOPIC), eq(CORRELATION_ID), captor.capture());
 
             LogEvent log = captor.getValue();
-            assertThat(log.getMessage()).isEqualTo(PAYROLL_SERVICE);
             assertThat(log.getCorrelationId()).isEqualTo(CORRELATION_ID);
+            assertThat(log.getEmployeeId()).isEqualTo(EMPLOYEE_ID);
+            assertThat(log.getLevel()).isEqualTo("INFO");
+            assertThat(log.getMessage()).isEqualTo("Payroll completed");
         }
 
         @Test

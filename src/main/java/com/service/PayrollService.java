@@ -51,7 +51,7 @@ public class PayrollService {
         repository.findByCorrelationId(correlationId)
                 .ifPresent(entry -> {
                     persistCompleted(entry, tax);
-                    publishCompleted(correlationId);
+                    publishCompleted(correlationId, entry.getEmployeeId());
                 });
     }
 
@@ -81,11 +81,11 @@ public class PayrollService {
 
     private void publishCreated(PayrollRecord saved) {
         payrollProducer.sendPayroll(toEvent(saved));
-        sendLog("Payroll created", saved.getCorrelationId());
+        sendLog("Payroll created", saved.getCorrelationId(), saved.getEmployeeId());
     }
 
-    private void publishCompleted(String correlationId) {
-        sendLog("Payroll completed", correlationId);
+    private void publishCompleted(String correlationId, String employeeId) {
+        sendLog("Payroll completed", correlationId, employeeId);
     }
 
     private PayrollEvent toEvent(PayrollRecord payrollRecord) {
@@ -99,8 +99,9 @@ public class PayrollService {
         );
     }
 
-    private void sendLog(String message, String correlationId) {
-        LogEvent event = new LogEvent(correlationId, "INFO", message, "PAYROLL_SERVICE");
+    private void sendLog(String message, String correlationId, String employeeId) {
+        // LogEvent(correlationId, employeeId, level, message); source is fixed to PAYROLL_SERVICE by the contract
+        LogEvent event = new LogEvent(correlationId, employeeId, "INFO", message);
         kafkaTemplate.send(logTopic, correlationId, event);
     }
 
